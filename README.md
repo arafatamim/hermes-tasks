@@ -5,6 +5,8 @@ app** and the **web app**. It's modeled after the Tasks view in Claude Duet and 
 Kanban board. It shows what needs you, what's running and what's scheduled. It also lets your
 scheduled jobs **suggest** work without starting any of it.
 
+![The Tasks page: suggested tasks, a task waiting for review, and a scheduled task's details](docs/screenshot.png)
+
 ## What it does
 
 - **One list for long-running work.** Tasks are grouped into Suggested, Needs you, Stopped, Working,
