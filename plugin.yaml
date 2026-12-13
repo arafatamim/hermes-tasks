@@ -3,3 +3,8 @@ label: Tasks
 version: "0.2.0"
 description: "Backend for the Tasks desktop page: the Kanban API under /api/plugins/tasks, suggested tasks, and thread write-back."
 author: arafatamim
+provides_tools:
+  - tasks_add_suggestion
+  - tasks_suggestion_context
+provides_hooks:
+  - on_kanban_dispatch_tick
