@@ -1,0 +1,9 @@
+{
+  "name": "tasks",
+  "label": "Tasks",
+  "description": "Backend for the Tasks page (desktop/plugin.js): the Kanban API under the tasks namespace",
+  "version": "0.2.0",
+  "icon": "ListChecks",
+  "tab": {"hidden": true},
+  "api": "plugin_api.py"
+}

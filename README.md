@@ -35,23 +35,22 @@ scheduled jobs **suggest** work without starting any of it.
 ## Install
 
 ```sh
-git clone https://github.com/arafatamim/hermes-tasks
-cd hermes-tasks
-./install.sh --owner "Your Name"   # --owner is optional
+hermes plugins install arafatamim/hermes-tasks --enable
 ```
 
-Then send `/restart` to restart the gateway, and reload desktop plugins. The page appears in the
-sidebar as **Tasks**.
+Then send `/restart` to restart the gateway. The desktop app copies the page in on its next
+**Rescan** (Capabilities → Plugins) or restart, and it appears in the sidebar as **Tasks**. Update
+with `hermes plugins update tasks`; remove with `hermes plugins remove tasks`.
 
-`install.sh` copies two pieces into `~/.hermes` (or `$HERMES_HOME`):
+It's one package with two halves:
 
-| Piece | Goes to | Role |
-|---|---|---|
-| `backend/tasks/` | `plugins/tasks/` | Re-mounts the Kanban REST API under `/api/plugins/tasks`. Serves suggestions and the two agent tools, and runs the write-back on each dispatcher tick. |
-| `desktop/tasks/plugin.js` | `desktop-plugins/tasks/` | The page, the status bar counter and the alerts. |
+| Part | Role |
+|---|---|
+| `plugin.yaml`, `__init__.py`, `suggestions.py`, `writeback.py` | Agent half: the two suggestion tools, and the write-back on each dispatcher tick. |
+| `dashboard/plugin_api.py` | Re-mounts the Kanban REST API under `/api/plugins/tasks` and serves suggestions. Desktop plugins can only call their own `/api/plugins/<id>` routes. |
+| `desktop/plugin.js` | Desktop half: the page, the status bar counter and the alerts. |
 
-It needs a separate backend because desktop plugins can only call their own `/api/plugins/<id>`
-routes.
+To work on it, link a checkout instead: `ln -s ~/src/hermes-tasks ~/.hermes/plugins/tasks`.
 
 ## Settings
 
@@ -60,6 +59,8 @@ routes.
 ```json
 { "owner": "Sam", "threads_file": "~/.hermes/threads.jsonl" }
 ```
+
+Create it by hand; the plugin only reads it.
 
 - `owner` is the name used in task bodies ("Requested by Sam") and on your comments.
   Default: "the user".
@@ -97,7 +98,7 @@ hermes config set kanban.auto_subscribe_on_create true
 ## Tests
 
 ```sh
-pytest tests
+cd tests && pytest
 ```
 
 ## License

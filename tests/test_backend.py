@@ -6,7 +6,14 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+import importlib.util  # noqa: E402
+
+# The repo root is the plugin package; load it as `tasks` like Hermes does.
+_root = Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location("tasks", _root / "__init__.py", submodule_search_locations=[str(_root)])
+_pkg = importlib.util.module_from_spec(_spec)
+sys.modules["tasks"] = _pkg
+_spec.loader.exec_module(_pkg)
 
 from tasks import suggestions as sg  # noqa: E402
 from tasks import writeback as wb  # noqa: E402
