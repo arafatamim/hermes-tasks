@@ -1,7 +1,7 @@
 name: tasks
 label: Tasks
-version: "0.2.0"
-description: "Backend for the Tasks desktop page: the Kanban API under /api/plugins/tasks, suggested tasks, and thread write-back."
+version: "0.3.0"
+description: "Tasks page for the Hermes desktop and web apps, modeled after Claude Duet: the Kanban API under /api/plugins/tasks, suggested tasks, and thread write-back."
 author: arafatamim
 provides_tools:
   - tasks_add_suggestion

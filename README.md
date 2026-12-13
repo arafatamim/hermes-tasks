@@ -1,7 +1,8 @@
 # hermes-tasks
 
-A **Tasks** page for the [Hermes Agent](https://hermes-agent.nousresearch.com) desktop app, built on
-Hermes' Kanban board. It shows what needs you, what's running and what's scheduled. It also lets your
+A **Tasks** page for [Hermes Agent](https://hermes-agent.nousresearch.com), for both the **desktop
+app** and the **web app**. It's modeled after the Tasks view in Claude Duet and built on Hermes'
+Kanban board. It shows what needs you, what's running and what's scheduled. It also lets your
 scheduled jobs **suggest** work without starting any of it.
 
 ## What it does
@@ -13,8 +14,9 @@ scheduled jobs **suggest** work without starting any of it.
   came from a chat.
 - **Add a task** from the page. It's queued for the default profile and told to finish in
   *Ready for you*, so it never marks itself done.
-- **You hear when a task settles.** You get a toast with an **Open** button, plus a desktop
-  notification when Hermes isn't the active window. Unopened results show a dot, a "new" count on
+- **You hear when a task settles.** You get a toast with an **Open** button, plus a system
+  notification when Hermes isn't the active window. In the web app, click **Turn on notifications**
+  on the page once to allow them in your browser. Unopened results show a dot, a "new" count on
   their section, and a counter in the status bar.
 - **Suggested tasks.** Any agent session, typically a cron job like a morning brief, can file
   suggestions with the `tasks_add_suggestion` tool. A suggestion is only a proposal. **Start** turns it
@@ -29,8 +31,9 @@ scheduled jobs **suggest** work without starting any of it.
 
 ## Requirements
 
-- Hermes Agent with the desktop app and Kanban (`hermes kanban init`)
-- A desktop build that loads plugins from `<HERMES_HOME>/desktop-plugins/`
+- Hermes Agent with Kanban (`hermes kanban init`)
+- The Hermes desktop app, or the web app (`webapp.enabled: true`). Both load the page from the same
+  `<HERMES_HOME>/desktop-plugins/` folder, so one install covers both.
 
 ## Install
 
@@ -38,8 +41,9 @@ scheduled jobs **suggest** work without starting any of it.
 hermes plugins install arafatamim/hermes-tasks --enable
 ```
 
-Then send `/restart` to restart the gateway. The desktop app copies the page in on its next
-**Rescan** (Capabilities → Plugins) or restart, and it appears in the sidebar as **Tasks**. Update
+Then send `/restart` to restart the gateway. The page is copied into place the next time either app
+looks for plugins: **Rescan** in Capabilities → Plugins, an app restart, or a web app reload. It
+appears in the sidebar as **Tasks**. Update
 with `hermes plugins update tasks`; remove with `hermes plugins remove tasks`.
 
 It's one package with two halves:
@@ -48,7 +52,7 @@ It's one package with two halves:
 |---|---|
 | `plugin.yaml`, `__init__.py`, `suggestions.py`, `writeback.py` | Agent half: the two suggestion tools, and the write-back on each dispatcher tick. |
 | `dashboard/plugin_api.py` | Re-mounts the Kanban REST API under `/api/plugins/tasks` and serves suggestions. Desktop plugins can only call their own `/api/plugins/<id>` routes. |
-| `desktop/plugin.js` | Desktop half: the page, the status bar counter and the alerts. |
+| `desktop/plugin.js` | UI half, used by both apps: the page, the status bar counter and the alerts. |
 
 To work on it, link a checkout instead: `ln -s ~/src/hermes-tasks ~/.hermes/plugins/tasks`.
 
@@ -88,12 +92,13 @@ hermes config set kanban.auto_subscribe_on_create true
 
 ## Limits
 
-- Alerts only fire while the desktop app is open. Changes that happen while it's closed show up as
+- Alerts only fire while the desktop app or a web app tab is open. Changes that happen while it's closed show up as
   "new" markers instead.
 - A task can be scheduled for later from the CLI (`hermes kanban schedule <id> --until <ISO time>`)
   or by a worker. The page shows scheduled tasks but has no time picker yet.
-- The page uses the host's own components and CSS variables, so major desktop redesigns may need
+- The page uses the host's own components and CSS variables, so major app redesigns may need
   updates.
+- Not affiliated with Anthropic; Claude Duet is only the design reference.
 
 ## Tests
 

@@ -1,4 +1,5 @@
-// Tasks renders Kanban work using the Portal Routines page patterns.
+// Tasks renders Kanban work using the Portal Routines page patterns. Modeled after Claude Duet's Tasks view.
+// Runs in both the Hermes desktop app and the Hermes web app (same loader, same desktop-plugins/ folder).
 
 import {
   Button,
@@ -703,7 +704,7 @@ function TasksPage() {
     jsx(Style, {}),
     jsxs('div', { className: 'tasks-layout', 'data-selected': selected ? '' : undefined, children: [
       jsx('section', { className: 'tasks-pane tasks-list-pane', 'aria-label': 'Task list', 'data-scrolls': '', ref: listPane, children: jsxs('div', { className: 'tasks-content', children: [
-        jsx(PageHeader, { title: 'Tasks', headingRef: listHeading, description: 'Track work Hermes is doing and review what’s ready.' }),
+        jsx(PageHeader, { title: 'Tasks', headingRef: listHeading, description: 'Track work Hermes is doing and review what’s ready.', actions: jsx(NotifyButton, {}) }),
         jsxs('div', { className: 'tasks-stack', children: [
           jsx(AddTask, { onCreated: openTask }),
           jsx(Tabs, { value: tab, onValueChange: setTab, children: jsx(TabsList, { 'aria-label': 'Filter tasks', children: TABS.map(x => jsx(TabsTrigger, { value: x.key, children: x.label }, x.key)) }) }),
@@ -753,6 +754,21 @@ function announce(t) {
       n.onclick = () => { window.focus(); openTaskAnywhere(t.id) }
     }
   } catch { /* OS notifications unavailable */ }
+}
+
+// Browsers (the web app) only allow notifications after the user clicks to allow them. The button
+// shows only while permission is undecided, so it disappears once allowed or blocked.
+function NotifyButton() {
+  const [perm, setPerm] = useState(() => (typeof Notification === 'undefined' ? 'unsupported' : Notification.permission))
+  if (perm !== 'default') return null
+  return jsx(Tip, {
+    label: 'Get a system notification when a task finishes, even in another tab',
+    children: jsxs(Button, {
+      variant: 'secondary', size: 'sm',
+      onClick: async () => { try { setPerm(await Notification.requestPermission()) } catch { setPerm('denied') } },
+      children: [jsx(Codicon, { name: 'bell', 'aria-hidden': true }), 'Turn on notifications']
+    })
+  })
 }
 
 // Watches the board and announces tasks that move into review/blocked/done while the app runs.
