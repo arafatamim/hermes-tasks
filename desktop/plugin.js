@@ -498,8 +498,19 @@ function SuggestionDetail({ suggestion: s, loading, onClose, onStarted }) {
     qc.invalidateQueries({ queryKey: SUGGESTIONS_KEY }),
     qc.invalidateQueries({ queryKey: BOARD_KEY })
   ])
+  const [extra, setExtra] = useState('')
   const start = useMutation({
-    mutationFn: () => api(`/suggestions/${enc(s.id)}/start`, { method: 'POST' }),
+    mutationFn: async () => {
+      const res = await api(`/suggestions/${enc(s.id)}/start`, { method: 'POST' })
+      // The start endpoint takes no body, so extra notes go in as a comment on the new task.
+      const note = extra.trim()
+      const tid = res?.task?.id
+      if (note && tid) {
+        try { await api(`/tasks/${enc(tid)}/comments`, { method: 'POST', body: { body: note, author: author() } }) }
+        catch (e) { toastError(e) }
+      }
+      return res
+    },
     onSuccess: async res => {
       await refresh()
       const id = res?.task?.id
@@ -543,6 +554,14 @@ function SuggestionDetail({ suggestion: s, loading, onClose, onStarted }) {
       jsx('p', { children: s.plan }),
       jsx('p', { className: 'tasks-meta', children: 'Starting it creates a task that re-reads the sources below before doing anything.' })
     ] }) }),
+    jsx(Textarea, {
+      rows: 3,
+      value: extra,
+      placeholder: 'Additional notes for the worker (optional)',
+      'aria-label': 'Additional notes for the worker',
+      disabled: busy,
+      onChange: e => setExtra(e.target.value)
+    }),
     jsx(Disclosure, { title: 'Facts', count: s.facts.length, children: jsx('ul', { className: 'tasks-facts', children: s.facts.map((f, i) => jsxs('li', { children: [
       jsx('span', { children: f.fact }),
       jsx('span', { className: 'tasks-meta', children: f.source })
